@@ -21,14 +21,14 @@
       </div>
       <div class="choice-panel">
         <button id="install-choice" class="button button-primary" type="button">Install App <span>↗</span></button>
-        <button id="browser-choice" class="button button-secondary" type="button" onclick="document.getElementById('welcome-screen').classList.add('hidden');document.getElementById('auth-screen').classList.remove('hidden')">Continue in Browser <span>→</span></button>
+        <a id="browser-choice" class="button button-secondary" href="#auth-screen">Continue in Browser <span>→</span></a>
         <p id="install-note" class="tiny-note">Install WorldBiz for an app-like experience, or continue in your browser.</p>
       </div>
       <p class="footer-note">A world of businesses. One account for your progress.</p>
     </section>
 
     <section id="auth-screen" class="screen auth-screen hidden">
-      <div class="topline"><div class="brand"><span class="brand-mark">W</span><span>WORLDBIZ</span></div><button id="back-welcome" class="text-button" type="button">← Back</button></div>
+      <div class="topline"><div class="brand"><span class="brand-mark">W</span><span>WORLDBIZ</span></div><a id="back-welcome" class="text-button" href="#welcome-screen">← Back</a></div>
       <div class="auth-card">
         <p class="eyebrow">PLAYER ACCOUNT</p>
         <h1 id="auth-title">Create your account</h1>
