@@ -29,3 +29,31 @@ a.text-button{text-decoration:none}
 .lesson-panel{margin-top:20px;padding:16px;border-radius:12px;background:#10232c}
 .lesson-panel p:last-child{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
 @media(max-width:390px){.action-grid{grid-template-columns:1fr}.detail-heading{align-items:flex-start;flex-direction:column}}
+
+.world-nav{display:flex;gap:7px;overflow-x:auto;padding:16px 0;margin:0 0 18px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.world-nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:10px 14px;font:600 11px 'DM Sans';cursor:pointer}
+.world-nav button.active{background:var(--accent);border-color:var(--accent);color:#10242c}
+.world-view{padding:6px 0 26px}.world-form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0;display:grid;gap:8px}
+.world-form h3{font:700 17px Manrope;margin:0 0 4px}.world-form label{margin:6px 0}
+.world-form select,.world-form textarea,.world-form input,.modal select,.modal textarea{width:100%;background:#10232c;border:1px solid var(--line);border-radius:10px;padding:13px;color:var(--text);font:13px 'DM Sans'}
+.world-form textarea,.modal textarea{resize:vertical;line-height:1.5}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.world-card-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:15px 0 28px}
+.world-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.world-card h3{font:700 16px Manrope;margin:0}.world-card p{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.world-card small{font-size:10px;color:var(--accent);margin-bottom:6px}
+.world-card .button{margin-top:auto;min-height:38px;justify-content:center}
+.meeting-chat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:20px 0}.meeting-chat h3{font:700 18px Manrope;margin:0 0 12px}
+.chat-messages{height:260px;overflow:auto;display:flex;flex-direction:column;gap:9px;background:#10232c;border-radius:12px;padding:12px}
+.chat-line{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;font-size:12px}.chat-line strong{color:var(--accent)}.chat-line span{overflow-wrap:anywhere}.chat-line small{grid-column:2;color:var(--muted);font-size:9px}
+.chat-form{display:flex;gap:8px;margin-top:10px}.chat-form input{min-width:0;flex:1}.chat-form .button{min-height:44px}
+.website-preview{background:#f8f7f0;color:#243b3b;border-radius:16px;padding:24px;margin:18px 0}.website-preview .eyebrow{color:#5b7768}
+.website-preview h2{font:800 27px Manrope;margin:0 0 12px}.website-preview .muted{color:#536565}
+.service-chips{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.service-chips span{background:#e4ebe2;border-radius:999px;padding:7px 10px;font-size:11px}
+.website-preview .tiny-note{color:#536565}
+.learning-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:18px 0}
+.learning-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.learning-card h3{font:700 17px Manrope;margin:0 0 9px;color:var(--accent)}.learning-card p{font-size:12px;line-height:1.6;color:var(--muted)}.learning-card strong{font-size:11px}
+.function-picker{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.function-picker legend{color:var(--accent);font-size:11px;font-weight:700;padding:0 6px}
+.function-picker label,.checkline{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;margin:5px 0}
+.function-picker input,.checkline input{width:16px;height:16px;accent-color:var(--accent)}
+@media(max-width:520px){.form-row{grid-template-columns:1fr}.function-picker{grid-template-columns:1fr}.world-nav button{padding:9px 12px}.chat-form{align-items:stretch}}
