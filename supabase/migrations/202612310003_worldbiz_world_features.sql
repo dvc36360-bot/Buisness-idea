@@ -5,7 +5,8 @@ alter table public.player_businesses
   add column if not exists logo_url text,
   add column if not exists country text not null default 'South Africa',
   add column if not exists enabled_functions jsonb not null default '["sales","inventory","marketing"]'::jsonb,
-  add column if not exists is_public boolean not null default false;
+  add column if not exists is_public boolean not null default false,
+  add column if not exists website_content jsonb not null default '{"published":false,"headline":"Welcome to our business","about":"","services":[],"contact":""}'::jsonb;
 
 create table if not exists public.world_meetings (
   id uuid primary key default gen_random_uuid(),
