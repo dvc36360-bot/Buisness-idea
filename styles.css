@@ -57,17 +57,3 @@ a.text-button{text-decoration:none}
 .function-picker label,.checkline{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;margin:5px 0}
 .function-picker input,.checkline input{width:16px;height:16px;accent-color:var(--accent)}
 @media(max-width:520px){.form-row{grid-template-columns:1fr}.function-picker{grid-template-columns:1fr}.world-nav button{padding:9px 12px}.chat-form{align-items:stretch}}
-
-.voice-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0 24px}
-.voice-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.voice-heading h3{font:700 18px Manrope;margin:0}
-.voice-status{font-size:10px;color:var(--accent);background:rgba(85,214,176,.1);border:1px solid rgba(85,214,176,.25);padding:7px 10px;border-radius:999px}
-.voice-help{font-size:11px;margin:10px 0}
-.voice-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.voice-controls .button{min-height:42px;font-size:11px}
-.voice-controls .button:disabled{opacity:.45;cursor:not-allowed}
-.voice-participants{display:flex;gap:7px;flex-wrap:wrap;min-height:30px;margin:12px 0}
-.voice-person{font-size:10px;background:#10232c;border:1px solid var(--line);border-radius:999px;padding:8px 11px;color:var(--text)}
-.voice-empty{font-size:10px;color:var(--muted);padding:8px 0}
-.voice-audio{display:none}
-@media(max-width:430px){.voice-controls{display:grid;grid-template-columns:1fr}.voice-controls .button{width:100%;justify-content:center}}
