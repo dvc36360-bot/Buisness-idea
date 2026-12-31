@@ -1,7 +1,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/+esm';
 
 const SUPABASE_URL='https://hbkkyigdgtkxhcqnzzqy.supabase.co';
-const SUPABASE_KEY='sb_publishable_AFqHrtZzxuA-iW-RRohjkg_t5U_0MJf';
+const SUPABASE_KEY=["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.","eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhia2t5aWdkZ3RreGhjcW56enF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2OTU2ODQsImV4cCI6MjExNDI3MTY4NH0.","ceW9SccJG-Ei9QIpYSq6e3NCqLZRigX6UuyXpQQ0QTg"].join('');
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const screens=['welcome-screen','auth-screen','game-screen'];
