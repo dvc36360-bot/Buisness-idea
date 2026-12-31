@@ -55,7 +55,8 @@
         <h1>Welcome back, <span id="welcome-name">Player</span>.</h1>
         <p class="muted">Your progress is saved to your account.</p>
       </section>
-      <div class="section-heading"><div><p class="eyebrow">YOUR PORTFOLIO</p><h2>My businesses</h2></div><button id="new-business" class="button button-primary compact" type="button">＋ New business</button></div>
+      <nav class="world-nav" aria-label="WorldBiz sections"><button class="active" data-view="businesses">Businesses</button><button data-view="marketplace">World market</button><button data-view="meetings">Meetings</button><button data-view="website">Website studio</button><button data-view="learning">Learning</button></nav>
+      <section id="world-businesses-view" class="world-view"><div class="section-heading"><div><p class="eyebrow">YOUR PORTFOLIO</p><h2>My businesses</h2></div><button id="new-business" class="button button-primary compact" type="button">＋ New business</button></div>
       <div id="business-list" class="business-grid"></div>
       <section id="business-detail" class="business-detail hidden">
         <button id="back-businesses" class="text-button" type="button">← All businesses</button>
@@ -70,6 +71,35 @@
         </div>
         <p id="game-message" class="form-message" role="status"></p>
         <div class="lesson-panel"><p class="eyebrow">BUSINESS LESSON</p><p id="business-lesson">Manage cash, stock and customer demand. Every decision has a cost.</p></div>
+      </section></section>
+      <section id="world-marketplace-view" class="world-view hidden">
+        <div class="section-heading"><div><p class="eyebrow">GLOBAL TRADE</p><h2>World marketplace</h2></div></div>
+        <p class="muted">Buy and sell simulated products and services with other WorldBiz players.</p>
+        <form id="listing-form" class="world-form"><h3>Create a listing</h3><label>Your business<select id="listing-business" required></select></label><label>Product or service<input id="listing-title" maxlength="100" required placeholder="e.g. Logo design service"></label><label>Description<input id="listing-description" maxlength="250" placeholder="What are you offering?"></label><div class="form-row"><label>Price (ZAR)<input id="listing-price" type="number" min="0" step="0.01" required></label><label>Quantity<input id="listing-quantity" type="number" min="1" value="1" required></label></div><button class="button button-primary" type="submit">Publish listing</button></form>
+        <div id="marketplace-list" class="world-card-list"></div><h3>My trade requests</h3><div id="marketplace-orders" class="world-card-list"></div>
+      </section>
+      <section id="world-meetings-view" class="world-view hidden">
+        <div class="section-heading"><div><p class="eyebrow">GLOBAL NETWORK</p><h2>Business meetings</h2></div></div>
+        <form id="meeting-form" class="world-form"><h3>Host a meeting</h3><label>Meeting title<input id="meeting-title" maxlength="100" required placeholder="e.g. International supplier partnership"></label><label>Agenda<input id="meeting-agenda" maxlength="500" placeholder="What will you discuss?"></label><label>Start time<input id="meeting-start" type="datetime-local" required></label><button class="button button-primary" type="submit">Create meeting</button></form>
+        <div id="meeting-list" class="world-card-list"></div><section id="meeting-chat" class="meeting-chat hidden"><h3 id="chat-title">Meeting chat</h3><div id="chat-messages" class="chat-messages"></div><form id="chat-form" class="chat-form"><input id="chat-input" maxlength="2000" required placeholder="Write a meeting message…"><button class="button button-primary" type="submit">Send</button></form></section>
+      </section>
+      <section id="world-website-view" class="world-view hidden">
+        <div class="section-heading"><div><p class="eyebrow">DIGITAL BUSINESS TOOLS</p><h2>Website studio</h2></div></div>
+        <p class="muted">Build a simple website concept for one of your in-game businesses. Save it and preview it here.</p>
+        <label>Choose a business<select id="website-business"></select></label>
+        <div class="world-form"><label>Website headline<input id="website-headline" maxlength="100" placeholder="Welcome to our business"></label><label>About the business<textarea id="website-about" rows="3" maxlength="1200" placeholder="Tell customers what you do…"></textarea></label><label>Products or services (comma separated)<input id="website-services" maxlength="500" placeholder="Web design, branding, support"></label><label>Contact details<input id="website-contact" maxlength="150" placeholder="In-game contact details"></label><div class="form-row"><button id="save-website" class="button button-primary" type="button">Save website</button><button id="publish-website" class="button button-secondary" type="button">Publish in WorldBiz</button></div></div>
+        <div class="website-preview"><p class="eyebrow">LIVE PREVIEW</p><h2 id="preview-headline">Welcome to our business</h2><p id="preview-about" class="muted">Your business introduction will appear here.</p><div id="preview-services" class="service-chips"></div><p id="preview-contact" class="tiny-note"></p></div>
+      </section>
+      <section id="world-learning-view" class="world-view hidden">
+        <div class="section-heading"><div><p class="eyebrow">LEARN BY RUNNING A BUSINESS</p><h2>Business academy</h2></div></div>
+        <div class="learning-grid">
+          <article class="learning-card"><h3>Cash flow</h3><p>Cash flow tracks money entering and leaving a business. A profitable business can still run out of cash if payments arrive too late.</p><strong>Try it:</strong><p>Compare money from sales with stock, wages and advertising costs.</p></article>
+          <article class="learning-card"><h3>Marketing</h3><p>Marketing helps the right customers discover a product. A campaign needs a target audience, message, budget and way to measure results.</p><strong>Try it:</strong><p>Choose one customer group and explain why they would choose your product.</p></article>
+          <article class="learning-card"><h3>Stock management</h3><p>Too little stock can mean missed sales. Too much stock ties up cash that could be used elsewhere.</p><strong>Try it:</strong><p>Estimate customer demand before ordering your next batch.</p></article>
+          <article class="learning-card"><h3>Negotiation</h3><p>Good negotiations clarify price, quality, delivery, deadlines and responsibilities.</p><strong>Try it:</strong><p>Prepare what your business needs and what you can offer a supplier.</p></article>
+          <article class="learning-card"><h3>International trade</h3><p>Trading across borders involves currency conversion, shipping time, customs requirements and different customer expectations.</p><strong>Try it:</strong><p>Compare the total delivered cost, not only the supplier price.</p></article>
+          <article class="learning-card"><h3>Building a website</h3><p>A business website explains what you offer, who you help and how customers can contact you.</p><strong>Try it:</strong><p>Use Website Studio to write a headline, introduction and service list.</p></article>
+        </div>
       </section>
       <section class="save-status"><span class="status-dot"></span><span id="save-status-text">Connected — progress is saved online.</span></section>
     </section>
@@ -80,6 +110,12 @@
       <p class="eyebrow">START SOMETHING NEW</p><h2>Create a business</h2>
       <label>Business name<input id="business-name" maxlength="48" required placeholder="e.g. GreenLeaf Market"></label>
       <label>Business type<input id="business-type" maxlength="40" required placeholder="e.g. Retail, design, farming"></label>
+      <label>Your business idea<input id="business-idea" maxlength="250" placeholder="What problem will your business solve?"></label>
+      <label>Short description<input id="business-description" maxlength="500" placeholder="Describe your business"></label>
+      <label>Country<select id="business-country"><option>South Africa</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>India</option><option>Germany</option><option>Nigeria</option><option>Other</option></select></label>
+      <fieldset class="function-picker"><legend>Choose your business functions</legend>
+      <label><input type="checkbox" name="business-function" value="website" checked> Website building</label><label><input type="checkbox" name="business-function" value="sales" checked> Sales</label><label><input type="checkbox" name="business-function" value="inventory" checked> Stock and inventory</label><label><input type="checkbox" name="business-function" value="marketing" checked> Marketing and advertising</label><label><input type="checkbox" name="business-function" value="employees"> Employees</label><label><input type="checkbox" name="business-function" value="suppliers"> Suppliers</label><label><input type="checkbox" name="business-function" value="finance"> Finance and accounting</label><label><input type="checkbox" name="business-function" value="contracts"> Contracts</label><label><input type="checkbox" name="business-function" value="international_trade"> International trade</label></fieldset>
+      <label class="checkline"><input id="business-public" type="checkbox"> Show my business in the public WorldBiz directory</label>
       <div class="modal-actions"><button id="cancel-business" class="button button-secondary" type="button">Cancel</button><button class="button button-primary" type="submit">Create business</button></div>
     </form>
   </dialog>
