@@ -185,7 +185,7 @@ $('auth-form').addEventListener('submit',async e=>{
   try{
     if(authMode==='signup'){
       if(!/^[a-zA-Z0-9_]{3,20}$/.test(username))throw new Error('Username must be 3–20 characters and use only letters, numbers or underscores.');
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(enteredEmail))throw new Error('Enter a valid email address.');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enteredEmail))throw new Error('Enter a valid email address.');
       if(!country)throw new Error('Please choose your starting country.');
       const {data,error}=await supabase.auth.signUp({email:enteredEmail,password,options:{data:{display_name:username,username:username.toLowerCase(),country}}});
       if(error)throw error;
