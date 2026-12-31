@@ -22,7 +22,6 @@ function showAuth() {
   authMode = 'signup';
   $('auth-title').textContent = 'Create your account';
   $('auth-description').textContent = 'Your own account keeps your businesses and progress safe across devices.';
-  $('name-wrap').classList.remove('hidden');
   $('country-wrap').classList.remove('hidden');
   $('password').autocomplete = 'new-password';
   $('auth-submit').innerHTML = 'Create account <span>→</span>';
@@ -36,7 +35,6 @@ function switchMode() {
   const signup = authMode === 'signup';
   $('auth-title').textContent = signup ? 'Create your account' : 'Welcome back';
   $('auth-description').textContent = signup ? 'Your own account keeps your businesses and progress safe across devices.' : 'Sign in to continue where you left off.';
-  $('name-wrap').classList.add('hidden');
   $('country-wrap').classList.toggle('hidden', !signup);
   $('password').autocomplete = signup ? 'new-password' : 'current-password';
   $('auth-submit').innerHTML = signup ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
