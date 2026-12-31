@@ -18,7 +18,7 @@ function setView(name){
   document.querySelectorAll('.world-nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
   if(name==='marketplace'){loadMarketplace();loadOrders();}
   if(name==='meetings')loadMeetings();
-  if(name==='website'){fillWebsiteBusinesses();loadWebsiteEditor();}
+  if(name==='website'){fillWebsiteBusinesses();loadWebsiteEditor();loadPublicBusinessPages();}
 }
 function showAuth(){
   authMode='signup';$('auth-title').textContent='Create your account';$('auth-description').textContent='Your own account keeps your businesses and progress safe across devices.';
@@ -145,10 +145,23 @@ function loadWebsiteEditor(){
   const b=websiteBusiness();if(!b){['website-headline','website-about','website-services','website-contact'].forEach(id=>$(id).value='');renderWebsitePreview();return;}
   const w=b.website_content||{};$('website-headline').value=w.headline||'Welcome to '+b.business_name;$('website-about').value=w.about||b.description||'';$('website-services').value=Array.isArray(w.services)?w.services.join(', '):'';$('website-contact').value=w.contact||'';renderWebsitePreview();
 }
+async function loadPublicBusinessPages(){
+  const target=$('public-business-pages');if(!target)return;target.replaceChildren();
+  const {data,error}=await supabase.from('world_business_pages').select('*').eq('published',true).order('updated_at',{ascending:false}).limit(30);
+  if(error){renderCard(target,'Website directory unavailable',error.message,'');return;}
+  if(!data?.length){renderCard(target,'No published websites yet','Publish your business website to appear here.','','');return;}
+  data.forEach(page=>{const content=page.page_content||{};renderCard(target,page.business_name,content.about||'Business website',page.business_type+' · '+page.country+' · /'+page.slug,null,null);});
+}
 async function saveWebsite(publish=false){
-  const b=websiteBusiness();if(!b){alert('Create a business first.');return;}const content={published:publish,headline:$('website-headline').value.trim(),about:$('website-about').value.trim(),services:$('website-services').value.split(',').map(x=>x.trim()).filter(Boolean),contact:$('website-contact').value.trim()};
+  const b=websiteBusiness();if(!b){alert('Create a business first.');return;}
+  const content={published:publish,headline:$('website-headline').value.trim(),about:$('website-about').value.trim(),services:$('website-services').value.split(',').map(x=>x.trim()).filter(Boolean),contact:$('website-contact').value.trim()};
+  const slug=(b.business_name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'business')+'-'+b.id.slice(0,8);
+  const page={business_id:b.id,owner_id:currentUser.id,business_name:b.business_name,business_type:b.business_type,country:b.country||'South Africa',slug,page_content:content,published:publish,updated_at:new Date().toISOString()};
+  const {error:pageError}=await supabase.from('world_business_pages').upsert(page,{onConflict:'business_id'});
+  if(pageError){alert('Could not publish website: '+pageError.message);return;}
   const {data,error}=await supabase.from('player_businesses').update({website_content:content,updated_at:new Date().toISOString()}).eq('id',b.id).eq('owner_id',currentUser.id).select('*').single();
-  if(error){alert('Could not save website: '+error.message);return;}businesses=businesses.map(x=>x.id===b.id?data:x);alert(publish?'Website published in WorldBiz.':'Website saved.');renderWebsitePreview();
+  if(error){alert('Website page saved, but business profile sync failed: '+error.message);return;}
+  businesses=businesses.map(x=>x.id===b.id?data:x);alert(publish?'Website published for other WorldBiz players.':'Website saved as a private draft.');renderWebsitePreview();loadPublicBusinessPages();
 }
 $('install-choice').addEventListener('click',async()=>{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){showAuth();return;}if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;showAuth();}else{$('install-note').textContent='If no install prompt appears, use your browser menu and choose Install app or Add to Home screen.';showAuth();}});
 $('browser-choice').addEventListener('click',e=>{e.preventDefault();showAuth();history.replaceState(null,'',location.pathname);});
