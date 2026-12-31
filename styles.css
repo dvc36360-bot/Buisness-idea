@@ -11,3 +11,21 @@ body:has(#welcome-screen:target) #auth-screen{display:none!important}
 body:has(#welcome-screen:target) #welcome-screen{display:flex!important}
 a.button{text-decoration:none}
 a.text-button{text-decoration:none}
+
+/* WorldBiz playable business management */
+.business-card-button{width:100%;text-align:left;color:var(--text);cursor:pointer;font:inherit}
+.business-card-button:active{transform:scale(.99)}
+.card-hint{margin:16px 0 0;color:var(--accent);font-size:11px;font-weight:700}
+.business-detail{margin:12px 0 28px;padding:22px;background:rgba(25,45,55,.8);border:1px solid var(--line);border-radius:18px}
+.detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 18px}
+.detail-heading h2{font:800 28px Manrope;margin:0 0 5px}
+.detail-heading .muted{font-size:12px;margin:0}
+.detail-stats{margin-bottom:18px}
+.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.game-action{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer;min-height:82px}
+.game-action strong{font-size:13px}.game-action span{font-size:10px;color:var(--muted)}
+.game-action:disabled{opacity:.5;cursor:wait}
+.game-action.action-upgrade{background:rgba(85,214,176,.12);border-color:rgba(85,214,176,.35)}
+.lesson-panel{margin-top:20px;padding:16px;border-radius:12px;background:#10232c}
+.lesson-panel p:last-child{font-size:12px;line-height:1.6;color:var(--muted);margin:0}
+@media(max-width:390px){.action-grid{grid-template-columns:1fr}.detail-heading{align-items:flex-start;flex-direction:column}}
