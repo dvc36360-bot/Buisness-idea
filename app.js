@@ -17,11 +17,13 @@ function setMessage(message, error = false) {
   $('auth-message').textContent = message;
   $('auth-message').style.color = error ? '#ffb3a8' : 'var(--accent)';
 }
+function usernameEmail(username) { return username.trim().toLowerCase() + '@accounts.worldbiz.invalid'; }
 function showAuth() {
   authMode = 'signup';
   $('auth-title').textContent = 'Create your account';
   $('auth-description').textContent = 'Your own account keeps your businesses and progress safe across devices.';
   $('name-wrap').classList.remove('hidden');
+  $('country-wrap').classList.remove('hidden');
   $('password').autocomplete = 'new-password';
   $('auth-submit').innerHTML = 'Create account <span>→</span>';
   $('switch-copy').textContent = 'Already have an account?';
@@ -34,7 +36,8 @@ function switchMode() {
   const signup = authMode === 'signup';
   $('auth-title').textContent = signup ? 'Create your account' : 'Welcome back';
   $('auth-description').textContent = signup ? 'Your own account keeps your businesses and progress safe across devices.' : 'Sign in to continue where you left off.';
-  $('name-wrap').classList.toggle('hidden', !signup);
+  $('name-wrap').classList.add('hidden');
+  $('country-wrap').classList.toggle('hidden', !signup);
   $('password').autocomplete = signup ? 'new-password' : 'current-password';
   $('auth-submit').innerHTML = signup ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
   $('switch-copy').textContent = signup ? 'Already have an account?' : 'New to WorldBiz?';
@@ -88,8 +91,8 @@ function renderBusinesses(businesses) {
 }
 async function enterGame(user) {
   currentUser = user;
-  const profile = await supabase.from('player_profiles').select('display_name').eq('id',user.id).maybeSingle();
-  const name = profile.data?.display_name || user.user_metadata?.display_name || user.email?.split('@')[0] || 'Player';
+  const profile = await supabase.from('player_profiles').select('display_name, username, country').eq('id',user.id).maybeSingle();
+  const name = profile.data?.username || profile.data?.display_name || user.user_metadata?.username || 'Player';
   $('player-name').textContent = name;
   $('welcome-name').textContent = name;
   showScreen('game-screen');
@@ -118,31 +121,36 @@ $('back-welcome').addEventListener('click', () => showScreen('welcome-screen'));
 $('switch-auth').addEventListener('click', switchMode);
 $('auth-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const email = $('email').value.trim();
+  const username = $('username').value.trim();
+  const email = usernameEmail(username);
   const password = $('password').value;
-  const displayName = $('display-name').value.trim() || email.split('@')[0];
+  const country = $('country').value;
   $('auth-submit').disabled = true;
   $('auth-submit').textContent = authMode === 'signup' ? 'Creating account…' : 'Signing in…';
   setMessage('');
   try {
     if (authMode === 'signup') {
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters and use only letters, numbers or underscores.');
+      if (!country) throw new Error('Please choose your starting country.');
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { data: { display_name: displayName }, emailRedirectTo: location.origin + location.pathname }
+        options: { data: { display_name: username, username: username.toLowerCase(), country } }
       });
       if (error) throw error;
       if (data.session?.user) {
         await enterGame(data.session.user);
       } else {
-        setMessage('Account created. Check your email and confirm your address, then return here and sign in.');
+        setMessage('Account created, but automatic login is waiting for the project’s email-confirmation setting to be switched off.');
       }
     } else {
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) throw new Error('Enter your username (3–20 letters, numbers or underscores).');
       const { data, error } = await supabase.auth.signInWithPassword({email,password});
       if (error) throw error;
       await enterGame(data.user);
     }
   } catch (error) {
-    setMessage(error.message || 'Something went wrong. Please try again.', true);
+    const raw = error.message || 'Something went wrong. Please try again.';
+    setMessage(/already registered|duplicate key|unique constraint/i.test(raw) ? 'Username already taken. Please choose another one.' : raw, true);
   } finally {
     $('auth-submit').disabled = false;
     $('auth-submit').innerHTML = authMode === 'signup' ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
