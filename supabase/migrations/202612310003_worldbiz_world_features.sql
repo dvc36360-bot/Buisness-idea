@@ -160,3 +160,40 @@ begin
     if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='marketplace_listings') then alter publication supabase_realtime add table public.marketplace_listings; end if;
   end if;
 end $$;
+
+-- Public business website pages. Only published page content is discoverable.
+create table if not exists public.world_business_pages (
+  id uuid primary key default gen_random_uuid(),
+  business_id uuid not null unique references public.player_businesses(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  business_name text not null,
+  business_type text not null,
+  country text not null default 'South Africa',
+  slug text not null unique,
+  page_content jsonb not null default '{}'::jsonb,
+  published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists world_business_pages_public_idx on public.world_business_pages(published,country,updated_at desc);
+alter table public.world_business_pages enable row level security;
+grant select,insert,update,delete on public.world_business_pages to authenticated;
+drop policy if exists "Published business pages are discoverable" on public.world_business_pages;
+create policy "Published business pages are discoverable" on public.world_business_pages for select to authenticated
+using (published = true or owner_id = (select auth.uid()));
+drop policy if exists "Business owners create their pages" on public.world_business_pages;
+create policy "Business owners create their pages" on public.world_business_pages for insert to authenticated
+with check (owner_id = (select auth.uid()) and exists (select 1 from public.player_businesses b where b.id=business_id and b.owner_id=(select auth.uid())));
+drop policy if exists "Business owners update their pages" on public.world_business_pages;
+create policy "Business owners update their pages" on public.world_business_pages for update to authenticated
+using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()) and exists (select 1 from public.player_businesses b where b.id=business_id and b.owner_id=(select auth.uid())));
+drop policy if exists "Business owners delete their pages" on public.world_business_pages;
+create policy "Business owners delete their pages" on public.world_business_pages for delete to authenticated
+using (owner_id = (select auth.uid()));
+do $$
+begin
+ if exists(select 1 from pg_publication where pubname='supabase_realtime')
+ and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='world_business_pages') then
+   alter publication supabase_realtime add table public.world_business_pages;
+ end if;
+end $$;
