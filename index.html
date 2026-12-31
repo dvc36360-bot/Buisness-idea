@@ -34,14 +34,15 @@
         <h1 id="auth-title">Create your account</h1>
         <p id="auth-description" class="muted">Your own account keeps your businesses and progress safe across devices.</p>
         <form id="auth-form">
-          <label>Username<input id="username" type="text" autocomplete="username" maxlength="20" minlength="3" required placeholder="Choose a unique username"></label>
+          <label id="username-wrap">Username<input id="username" type="text" autocomplete="username" maxlength="20" minlength="3" required placeholder="Choose a unique username"></label>
+          <label id="email-wrap">Email address<input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></label>
           <label id="country-wrap">Starting country<select id="country" required><option value="South Africa" selected>South Africa</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>New Zealand</option><option>India</option><option>China</option><option>Japan</option><option>Germany</option><option>France</option><option>Brazil</option><option>Nigeria</option><option>Kenya</option><option>Egypt</option><option>United Arab Emirates</option><option>Singapore</option><option>Other</option></select></label>
           <label>Password<input id="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
           <button id="auth-submit" class="button button-primary full" type="submit">Create account <span>→</span></button>
         </form>
         <p id="auth-message" class="form-message" role="status"></p>
         <p class="switch-auth"><span id="switch-copy">Already have an account?</span> <button id="switch-auth" class="inline-button" type="button">Sign in</button></p>
-        <p class="tiny-note">Username and password only. No email address is shown or requested.</p>
+        <p id="auth-note" class="tiny-note">Your email is used for account access. Choose a unique username for your player profile.</p>
       </div>
     </section>
 
