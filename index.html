@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#172b35">
+  <meta name="description" content="Build a business. Learn the world economy. Play WorldBiz.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/worldbiz-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>WorldBiz — Build your business world</title>
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="welcome-screen" class="screen welcome-screen">
+      <div class="brand"><span class="brand-mark">W</span><span>WORLDBIZ</span></div>
+      <div class="welcome-copy">
+        <p class="eyebrow">YOUR BUSINESS WORLD STARTS HERE</p>
+        <h1>Build something<br><em>bigger.</em></h1>
+        <p class="muted intro">Create a business, meet other entrepreneurs and learn how the global economy works — one decision at a time.</p>
+      </div>
+      <div class="choice-panel">
+        <button id="install-choice" class="button button-primary" type="button">Install App <span>↗</span></button>
+        <button id="browser-choice" class="button button-secondary" type="button">Continue in Browser <span>→</span></button>
+        <p id="install-note" class="tiny-note">Install WorldBiz for an app-like experience, or continue in your browser.</p>
+      </div>
+      <p class="footer-note">A world of businesses. One account for your progress.</p>
+    </section>
+
+    <section id="auth-screen" class="screen auth-screen hidden">
+      <div class="topline"><div class="brand"><span class="brand-mark">W</span><span>WORLDBIZ</span></div><button id="back-welcome" class="text-button" type="button">← Back</button></div>
+      <div class="auth-card">
+        <p class="eyebrow">PLAYER ACCOUNT</p>
+        <h1 id="auth-title">Create your account</h1>
+        <p id="auth-description" class="muted">Your own account keeps your businesses and progress safe across devices.</p>
+        <form id="auth-form">
+          <label id="name-wrap">Display name<input id="display-name" type="text" autocomplete="nickname" maxlength="32" placeholder="Your player name"></label>
+          <label>Email address<input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+          <button id="auth-submit" class="button button-primary full" type="submit">Create account <span>→</span></button>
+        </form>
+        <p id="auth-message" class="form-message" role="status"></p>
+        <p class="switch-auth"><span id="switch-copy">Already have an account?</span> <button id="switch-auth" class="inline-button" type="button">Sign in</button></p>
+        <p class="tiny-note">Email and password only. No Google login required.</p>
+      </div>
+    </section>
+
+    <section id="game-screen" class="screen game-screen hidden">
+      <header class="game-header">
+        <div class="brand"><span class="brand-mark">W</span><span>WORLDBIZ</span></div>
+        <div class="account-chip"><span id="player-name">Player</span><button id="sign-out" class="text-button" type="button">Sign out</button></div>
+      </header>
+      <section class="dashboard-intro">
+        <p class="eyebrow">YOUR WORLD</p>
+        <h1>Welcome back, <span id="welcome-name">Player</span>.</h1>
+        <p class="muted">Your progress is saved to your account.</p>
+      </section>
+      <div class="section-heading"><div><p class="eyebrow">YOUR PORTFOLIO</p><h2>My businesses</h2></div><button id="new-business" class="button button-primary compact" type="button">＋ New business</button></div>
+      <div id="business-list" class="business-grid"></div>
+      <section class="save-status"><span class="status-dot"></span><span id="save-status-text">Connected — progress is saved online.</span></section>
+    </section>
+  </main>
+
+  <dialog id="business-dialog" class="modal">
+    <form id="business-form" method="dialog">
+      <p class="eyebrow">START SOMETHING NEW</p><h2>Create a business</h2>
+      <label>Business name<input id="business-name" maxlength="48" required placeholder="e.g. GreenLeaf Market"></label>
+      <label>Business type<input id="business-type" maxlength="40" required placeholder="e.g. Retail, design, farming"></label>
+      <div class="modal-actions"><button id="cancel-business" class="button button-secondary" type="button">Cancel</button><button class="button button-primary" type="submit">Create business</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
