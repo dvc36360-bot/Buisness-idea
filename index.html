@@ -57,6 +57,20 @@
       </section>
       <div class="section-heading"><div><p class="eyebrow">YOUR PORTFOLIO</p><h2>My businesses</h2></div><button id="new-business" class="button button-primary compact" type="button">＋ New business</button></div>
       <div id="business-list" class="business-grid"></div>
+      <section id="business-detail" class="business-detail hidden">
+        <button id="back-businesses" class="text-button" type="button">← All businesses</button>
+        <div class="detail-heading"><div><p class="eyebrow">BUSINESS MANAGEMENT</p><h2 id="detail-name">Business</h2><p id="detail-type" class="muted"></p></div><span id="detail-level" class="level-tag">LEVEL 1</span></div>
+        <div id="detail-stats" class="stats detail-stats"></div>
+        <div class="action-grid">
+          <button id="action-restock" class="game-action" type="button"><strong>Buy stock</strong><span>5 units · R50</span></button>
+          <button id="action-sell" class="game-action" type="button"><strong>Make a sale</strong><span>Sell 1 unit · earn R30</span></button>
+          <button id="action-advertise" class="game-action" type="button"><strong>Advertise</strong><span>R100 · +reputation</span></button>
+          <button id="action-hire" class="game-action" type="button"><strong>Hire employee</strong><span>R250 · reduce stress</span></button>
+          <button id="action-upgrade" class="game-action action-upgrade" type="button"><strong>Upgrade business</strong><span id="upgrade-cost">Unlock next level</span></button>
+        </div>
+        <p id="game-message" class="form-message" role="status"></p>
+        <div class="lesson-panel"><p class="eyebrow">BUSINESS LESSON</p><p id="business-lesson">Manage cash, stock and customer demand. Every decision has a cost.</p></div>
+      </section>
       <section class="save-status"><span class="status-dot"></span><span id="save-status-text">Connected — progress is saved online.</span></section>
     </section>
   </main>
