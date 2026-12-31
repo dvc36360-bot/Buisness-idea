@@ -6,7 +6,7 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const screens=['welcome-screen','auth-screen','game-screen'];
 const views={businesses:'world-businesses-view',marketplace:'world-marketplace-view',meetings:'world-meetings-view',website:'world-website-view',learning:'world-learning-view'};
-let authMode='signup',installPrompt=null,currentUser=null,businesses=[],activeBusinessId=null,actionBusy=false,currentMeetingId=null,messageChannel=null,meetingChannel=null,marketChannel=null;
+let authMode='signup',installPrompt=null,currentUser=null,businesses=[],activeBusinessId=null,actionBusy=false,currentMeetingId=null,messageChannel=null,meetingChannel=null,marketChannel=null,voiceChannel=null,localAudioStream=null,voiceMuted=false,peerConnections=new Map(),pendingIce=new Map();
 
 function showScreen(id){screens.forEach(s=>$(s).classList.toggle('hidden',s!==id));}
 function setMessage(message,error=false){$('auth-message').textContent=message;$('auth-message').style.color=error?'#ffb3a8':'var(--accent)';}
@@ -124,9 +124,11 @@ async function joinMeeting(m){
   if(error&&!/duplicate key/i.test(error.message)){alert('Could not join: '+error.message);return;}await openMeeting(m);
 }
 async function openMeeting(m){
-  currentMeetingId=m.id;$('meeting-chat').classList.remove('hidden');$('chat-title').textContent=m.title+' — live text chat';await loadMessages();
+  if(currentMeetingId&&currentMeetingId!==m.id)await leaveMeeting(false);
+  currentMeetingId=m.id;$('meeting-chat').classList.remove('hidden');$('voice-panel').classList.remove('hidden');$('chat-title').textContent=m.title+' — live text chat';await loadMessages();
   if(messageChannel)supabase.removeChannel(messageChannel);
   messageChannel=supabase.channel('meeting-chat-'+m.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'meeting_messages',filter:'meeting_id=eq.'+m.id},payload=>appendMessage(payload.new)).subscribe();
+  $('voice-status').textContent='Not connected';$('voice-message').textContent='Join voice chat when you are ready. Your microphone is not active yet.';
 }
 function appendMessage(m){
   const box=$('chat-messages');if(box.querySelector('[data-message="'+m.id+'"]'))return;const line=document.createElement('div');line.className='chat-line';line.dataset.message=m.id;const who=document.createElement('strong');who.textContent=m.sender_id===currentUser.id?'You':m.sender_id.slice(0,8);const body=document.createElement('span');body.textContent=m.message;const when=document.createElement('small');when.textContent=safeDate(m.created_at);line.append(who,body,when);box.append(line);box.scrollTop=box.scrollHeight;
@@ -135,6 +137,109 @@ async function loadMessages(){
   const box=$('chat-messages');box.replaceChildren();const {data,error}=await supabase.from('meeting_messages').select('*').eq('meeting_id',currentMeetingId).order('created_at',{ascending:true}).limit(100);
   if(error){const p=document.createElement('p');p.textContent='Could not load chat: '+error.message;box.append(p);return;}data.forEach(appendMessage);
 }
+function voiceDisplayName(){
+  return currentUser?.user_metadata?.display_name||currentUser?.user_metadata?.username||'WorldBiz player';
+}
+function updateVoiceParticipants(){
+  const target=$('voice-participants');if(!target)return;target.replaceChildren();
+  const people=voiceChannel?Object.values(voiceChannel.presenceState()).flat():[];
+  const unique=new Map();people.forEach(p=>{if(p.userId)unique.set(p.userId,p.displayName||'WorldBiz player');});
+  if(!unique.size){const empty=document.createElement('span');empty.className='voice-empty';empty.textContent='No one is in voice chat yet.';target.append(empty);return;}
+  unique.forEach((name,id)=>{const chip=document.createElement('span');chip.className='voice-person';chip.textContent=(id===currentUser.id?'You':name)+(id===currentUser.id&&voiceMuted?' · muted':'');target.append(chip);});
+}
+async function sendVoiceSignal(toId,signal){
+  if(!voiceChannel)return;
+  await voiceChannel.send({type:'broadcast',event:'signal',payload:{fromId:currentUser.id,toId,signal}});
+}
+function makePeerConnection(peerId){
+  if(peerConnections.has(peerId))return peerConnections.get(peerId);
+  const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+  if(localAudioStream)localAudioStream.getTracks().forEach(track=>pc.addTrack(track,localAudioStream));
+  pc.onicecandidate=e=>{if(e.candidate)sendVoiceSignal(peerId,{type:'candidate',candidate:e.candidate.toJSON()}).catch(console.warn);};
+  pc.ontrack=e=>{
+    let audio=$('remote-audio-'+peerId);
+    if(!audio){audio=document.createElement('audio');audio.id='remote-audio-'+peerId;audio.autoplay=true;audio.playsInline=true;$('voice-audio').append(audio);}
+    audio.srcObject=e.streams[0];audio.play().catch(()=>{$('voice-message').textContent='Tap the page once to allow meeting audio playback.';});
+  };
+  pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed')$('voice-message').textContent='Audio connection failed. Check the internet connection and try rejoining voice.';};
+  pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed')$('voice-message').textContent='Could not establish a direct audio route. A TURN relay may be needed on some networks.';};
+  peerConnections.set(peerId,pc);return pc;
+}
+async function syncVoicePeers(){
+  if(!voiceChannel||!localAudioStream)return;
+  const state=voiceChannel.presenceState();
+  for(const peerId of Object.keys(state)){
+    if(peerId===currentUser.id||peerConnections.has(peerId))continue;
+    const pc=makePeerConnection(peerId);
+    if(currentUser.id.localeCompare(peerId)<0){
+      try{const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendVoiceSignal(peerId,{type:'offer',description:pc.localDescription});}
+      catch(error){console.warn('Voice offer failed',error);}
+    }
+  }
+  updateVoiceParticipants();
+}
+async function handleVoiceSignal(payload){
+  if(!payload||payload.toId!==currentUser.id||!payload.fromId||payload.fromId===currentUser.id)return;
+  const pc=makePeerConnection(payload.fromId),signal=payload.signal||{};
+  try{
+    if(signal.type==='offer'){
+      if(pc.signalingState!=='stable')await pc.setLocalDescription({type:'rollback'});
+      await pc.setRemoteDescription(signal.description);
+      const queued=pendingIce.get(payload.fromId)||[];for(const candidate of queued)await pc.addIceCandidate(candidate);pendingIce.delete(payload.fromId);
+      const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendVoiceSignal(payload.fromId,{type:'answer',description:pc.localDescription});
+    }else if(signal.type==='answer'){
+      await pc.setRemoteDescription(signal.description);
+      const queued=pendingIce.get(payload.fromId)||[];for(const candidate of queued)await pc.addIceCandidate(candidate);pendingIce.delete(payload.fromId);
+    }else if(signal.type==='candidate'){
+      const candidate=new RTCIceCandidate(signal.candidate);
+      if(pc.remoteDescription)await pc.addIceCandidate(candidate);
+      else{const queued=pendingIce.get(payload.fromId)||[];queued.push(candidate);pendingIce.set(payload.fromId,queued);}
+    }
+  }catch(error){console.warn('Voice signalling error',error);$('voice-message').textContent='Could not connect voice to one participant. Try leaving and joining voice again.';}
+}
+async function joinVoiceChat(){
+  if(!currentMeetingId||voiceChannel)return;
+  $('voice-join').disabled=true;$('voice-status').textContent='Requesting microphone…';
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('This browser does not support microphone access. Open WorldBiz over HTTPS in a supported browser.');
+    localAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    voiceMuted=false;$('voice-mute').disabled=false;$('voice-leave').disabled=false;$('voice-mute').textContent='Mute microphone';
+    voiceChannel=supabase.channel('worldbiz-meeting-'+currentMeetingId,{config:{private:true,presence:{key:currentUser.id},broadcast:{ack:true}}})
+      .on('broadcast',{event:'signal'},({payload})=>handleVoiceSignal(payload))
+      .on('presence',{event:'sync'},()=>syncVoicePeers())
+      .on('presence',{event:'join'},()=>syncVoicePeers())
+      .on('presence',{event:'leave'},({key})=>{const pc=peerConnections.get(key);if(pc)pc.close();peerConnections.delete(key);const audio=$('remote-audio-'+key);if(audio)audio.remove();updateVoiceParticipants();})
+      .subscribe(async status=>{
+        if(status==='SUBSCRIBED'){
+          await voiceChannel.track({userId:currentUser.id,displayName:voiceDisplayName(),joinedAt:new Date().toISOString()});
+          $('voice-status').textContent='Voice connected';$('voice-message').textContent='Your microphone is on. Use Mute microphone whenever you need.';
+          updateVoiceParticipants();await syncVoicePeers();
+        }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+          $('voice-status').textContent='Connection error';$('voice-message').textContent='Could not join secure voice chat. Check that you joined the meeting and try again.';
+        }
+      });
+  }catch(error){
+    if(localAudioStream){localAudioStream.getTracks().forEach(t=>t.stop());localAudioStream=null;}
+    $('voice-status').textContent='Not connected';$('voice-message').textContent=error.message||'Microphone permission was not granted.';$('voice-join').disabled=false;
+  }
+}
+function toggleVoiceMute(){
+  if(!localAudioStream)return;voiceMuted=!voiceMuted;localAudioStream.getAudioTracks().forEach(track=>track.enabled=!voiceMuted);
+  $('voice-mute').textContent=voiceMuted?'Unmute microphone':'Mute microphone';updateVoiceParticipants();
+}
+async function leaveVoiceChat(){
+  if(voiceChannel){try{await voiceChannel.untrack();}catch(_){}supabase.removeChannel(voiceChannel);voiceChannel=null;}
+  peerConnections.forEach(pc=>pc.close());peerConnections.clear();pendingIce.clear();
+  if(localAudioStream){localAudioStream.getTracks().forEach(track=>track.stop());localAudioStream=null;}
+  $('voice-audio').replaceChildren();voiceMuted=false;$('voice-join').disabled=false;$('voice-mute').disabled=true;$('voice-leave').disabled=true;$('voice-mute').textContent='Mute microphone';$('voice-status').textContent='Not connected';updateVoiceParticipants();
+}
+async function leaveMeeting(removeMembership=true){
+  await leaveVoiceChat();
+  if(messageChannel){supabase.removeChannel(messageChannel);messageChannel=null;}
+  if(removeMembership&&currentMeetingId&&currentUser)await supabase.from('meeting_participants').delete().eq('meeting_id',currentMeetingId).eq('user_id',currentUser.id);
+  currentMeetingId=null;$('meeting-chat').classList.add('hidden');$('voice-panel').classList.add('hidden');
+}
+
 function websiteBusiness(){return businesses.find(b=>b.id===$('website-business').value);}
 function fillWebsiteBusinesses(){fillBusinessSelectors();}
 function renderWebsitePreview(){
@@ -190,11 +295,15 @@ $('business-form').addEventListener('submit',async e=>{
   const {error}=await supabase.from('player_businesses').insert(payload);button.disabled=false;button.textContent='Create business';
   if(error){$('save-status-text').textContent='Could not save: '+error.message;return;}$('business-dialog').close();$('business-form').reset();await loadBusinesses();
 });
-$('sign-out').addEventListener('click',async()=>{if(messageChannel)supabase.removeChannel(messageChannel);if(meetingChannel)supabase.removeChannel(meetingChannel);if(marketChannel)supabase.removeChannel(marketChannel);await supabase.auth.signOut();currentUser=null;businesses=[];activeBusinessId=null;showScreen('welcome-screen');});
+$('sign-out').addEventListener('click',async()=>{await leaveMeeting(false);if(meetingChannel)supabase.removeChannel(meetingChannel);if(marketChannel)supabase.removeChannel(marketChannel);await supabase.auth.signOut();currentUser=null;businesses=[];activeBusinessId=null;showScreen('welcome-screen');});
 document.querySelectorAll('.world-nav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 $('listing-form').addEventListener('submit',async e=>{e.preventDefault();const businessId=$('listing-business').value;if(!businessId){alert('Create a business first.');return;}const b=businesses.find(x=>x.id===businessId);const payload={business_id:businessId,seller_id:currentUser.id,title:$('listing-title').value.trim(),description:$('listing-description').value.trim(),price:Number($('listing-price').value),quantity:Number($('listing-quantity').value),country:b.country||'South Africa'};const {error}=await supabase.from('marketplace_listings').insert(payload);if(error)alert('Could not publish: '+error.message);else{$('listing-form').reset();loadMarketplace();}});
 $('meeting-form').addEventListener('submit',async e=>{e.preventDefault();const starts=new Date($('meeting-start').value);if(Number.isNaN(starts.getTime())){alert('Choose a valid meeting time.');return;}const {data,error}=await supabase.from('world_meetings').insert({host_id:currentUser.id,title:$('meeting-title').value.trim(),agenda:$('meeting-agenda').value.trim(),starts_at:starts.toISOString()}).select('*').single();if(error){alert('Could not create meeting: '+error.message);return;}const join=await supabase.from('meeting_participants').insert({meeting_id:data.id,user_id:currentUser.id});if(join.error)console.warn(join.error);$('meeting-form').reset();await loadMeetings();openMeeting(data);});
 $('chat-form').addEventListener('submit',async e=>{e.preventDefault();const message=$('chat-input').value.trim();if(!message||!currentMeetingId)return;$('chat-input').value='';const {error}=await supabase.from('meeting_messages').insert({meeting_id:currentMeetingId,sender_id:currentUser.id,message});if(error)alert('Message not sent: '+error.message);});
+$('voice-join').addEventListener('click',joinVoiceChat);
+$('voice-mute').addEventListener('click',toggleVoiceMute);
+$('voice-leave').addEventListener('click',()=>leaveVoiceChat());
+
 ['website-headline','website-about','website-services','website-contact'].forEach(id=>$(id).addEventListener('input',renderWebsitePreview));
 $('website-business').addEventListener('change',loadWebsiteEditor);$('save-website').addEventListener('click',()=>saveWebsite(false));$('publish-website').addEventListener('click',()=>saveWebsite(true));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
