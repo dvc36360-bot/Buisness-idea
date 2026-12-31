@@ -197,3 +197,40 @@ begin
    alter publication supabase_realtime add table public.world_business_pages;
  end if;
 end $$;
+
+-- Derive order prices from the listing and protect order identity fields.
+create or replace function public.prepare_worldbiz_marketplace_order()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $function$
+declare
+  v_listing record;
+begin
+  if tg_op = 'INSERT' then
+    if new.buyer_id <> (select auth.uid()) then raise exception 'Buyer must be the signed-in player'; end if;
+    select l.seller_id,l.price,l.quantity,l.status into v_listing
+      from public.marketplace_listings l where l.id = new.listing_id;
+    if not found or v_listing.status <> 'active' or v_listing.quantity < new.quantity then
+      raise exception 'Listing is unavailable or does not have enough quantity';
+    end if;
+    if v_listing.seller_id = (select auth.uid()) then raise exception 'You cannot request your own listing'; end if;
+    new.seller_id := v_listing.seller_id;
+    new.unit_price := v_listing.price;
+    new.total_price := v_listing.price * new.quantity;
+    new.status := 'requested';
+  else
+    if new.buyer_id <> old.buyer_id or new.seller_id <> old.seller_id
+      or new.listing_id <> old.listing_id or new.quantity <> old.quantity
+      or new.unit_price <> old.unit_price or new.total_price <> old.total_price then
+      raise exception 'Order details cannot be changed after creation';
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+drop trigger if exists prepare_worldbiz_marketplace_order on public.marketplace_orders;
+create trigger prepare_worldbiz_marketplace_order
+before insert or update on public.marketplace_orders
+for each row execute function public.prepare_worldbiz_marketplace_order();
