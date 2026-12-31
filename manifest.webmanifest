@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "WorldBiz",
+  "short_name": "WorldBiz",
+  "description": "Build your business world.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#101f28",
+  "theme_color": "#172b35",
+  "icons": [
+    {"src":"./assets/worldbiz-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
