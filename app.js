@@ -124,7 +124,7 @@ async function joinMeeting(m){
   if(error&&!/duplicate key/i.test(error.message)){alert('Could not join: '+error.message);return;}await openMeeting(m);
 }
 async function openMeeting(m){
-  if(currentMeetingId&&currentMeetingId!==m.id)await leaveMeeting(false);
+  if(currentMeetingId&&currentMeetingId!==m.id)await leaveMeeting();
   currentMeetingId=m.id;$('meeting-chat').classList.remove('hidden');$('voice-panel').classList.remove('hidden');$('chat-title').textContent=m.title+' — live text chat';await loadMessages();
   if(messageChannel)supabase.removeChannel(messageChannel);
   messageChannel=supabase.channel('meeting-chat-'+m.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'meeting_messages',filter:'meeting_id=eq.'+m.id},payload=>appendMessage(payload.new)).subscribe();
@@ -216,6 +216,7 @@ async function joinVoiceChat(){
           updateVoiceParticipants();await syncVoicePeers();
         }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
           $('voice-status').textContent='Connection error';$('voice-message').textContent='Could not join secure voice chat. Check that you joined the meeting and try again.';
+          $('voice-join').disabled=false;leaveVoiceChat().catch(console.warn);
         }
       });
   }catch(error){
@@ -295,7 +296,7 @@ $('business-form').addEventListener('submit',async e=>{
   const {error}=await supabase.from('player_businesses').insert(payload);button.disabled=false;button.textContent='Create business';
   if(error){$('save-status-text').textContent='Could not save: '+error.message;return;}$('business-dialog').close();$('business-form').reset();await loadBusinesses();
 });
-$('sign-out').addEventListener('click',async()=>{await leaveMeeting(false);if(meetingChannel)supabase.removeChannel(meetingChannel);if(marketChannel)supabase.removeChannel(marketChannel);await supabase.auth.signOut();currentUser=null;businesses=[];activeBusinessId=null;showScreen('welcome-screen');});
+$('sign-out').addEventListener('click',async()=>{await leaveMeeting();if(meetingChannel)supabase.removeChannel(meetingChannel);if(marketChannel)supabase.removeChannel(marketChannel);await supabase.auth.signOut();currentUser=null;businesses=[];activeBusinessId=null;showScreen('welcome-screen');});
 document.querySelectorAll('.world-nav button').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 $('listing-form').addEventListener('submit',async e=>{e.preventDefault();const businessId=$('listing-business').value;if(!businessId){alert('Create a business first.');return;}const b=businesses.find(x=>x.id===businessId);const payload={business_id:businessId,seller_id:currentUser.id,title:$('listing-title').value.trim(),description:$('listing-description').value.trim(),price:Number($('listing-price').value),quantity:Number($('listing-quantity').value),country:b.country||'South Africa'};const {error}=await supabase.from('marketplace_listings').insert(payload);if(error)alert('Could not publish: '+error.message);else{$('listing-form').reset();loadMarketplace();}});
 $('meeting-form').addEventListener('submit',async e=>{e.preventDefault();const starts=new Date($('meeting-start').value);if(Number.isNaN(starts.getTime())){alert('Choose a valid meeting time.');return;}const {data,error}=await supabase.from('world_meetings').insert({host_id:currentUser.id,title:$('meeting-title').value.trim(),agenda:$('meeting-agenda').value.trim(),starts_at:starts.toISOString()}).select('*').single();if(error){alert('Could not create meeting: '+error.message);return;}const join=await supabase.from('meeting_participants').insert({meeting_id:data.id,user_id:currentUser.id});if(join.error)console.warn(join.error);$('meeting-form').reset();await loadMeetings();openMeeting(data);});
