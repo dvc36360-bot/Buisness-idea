@@ -21,15 +21,18 @@ function setView(name){
   if(name==='website'){fillWebsiteBusinesses();loadWebsiteEditor();loadPublicBusinessPages();}
 }
 function showAuth(){
-  authMode='signup';$('auth-title').textContent='Create your account';$('auth-description').textContent='Your own account keeps your businesses and progress safe across devices.';
-  $('country-wrap').classList.remove('hidden');$('country').required=true;$('password').autocomplete='new-password';$('auth-submit').innerHTML='Create account <span>→</span>';
-  $('switch-copy').textContent='Already have an account?';$('switch-auth').textContent='Sign in';setMessage('');showScreen('auth-screen');
+  authMode='signup';$('auth-title').textContent='Create your account';$('auth-description').textContent='Use your email to secure your account and keep your business progress safe.';
+  $('username-wrap').classList.remove('hidden');$('email-wrap').classList.remove('hidden');$('country-wrap').classList.remove('hidden');
+  $('username').required=true;$('email').required=true;$('country').required=true;$('password').autocomplete='new-password';$('email').autocomplete='email';$('auth-submit').innerHTML='Create account <span>→</span>';
+  $('switch-copy').textContent='Already have an account?';$('switch-auth').textContent='Sign in';$('auth-note').textContent='Your email is used for account access. Choose a unique username for your player profile.';setMessage('');showScreen('auth-screen');
 }
 function switchMode(){
   authMode=authMode==='signup'?'signin':'signup';const signup=authMode==='signup';
-  $('auth-title').textContent=signup?'Create your account':'Welcome back';$('auth-description').textContent=signup?'Your own account keeps your businesses and progress safe across devices.':'Sign in to continue where you left off.';
-  $('country-wrap').classList.toggle('hidden',!signup);$('country').required=signup;$('password').autocomplete=signup?'new-password':'current-password';
-  $('auth-submit').innerHTML=signup?'Create account <span>→</span>':'Sign in <span>→</span>';$('switch-copy').textContent=signup?'Already have an account?':'New to WorldBiz?';$('switch-auth').textContent=signup?'Sign in':'Create account';setMessage('');
+  $('auth-title').textContent=signup?'Create your account':'Welcome back';$('auth-description').textContent=signup?'Use your email to secure your account and keep your business progress safe.':'Sign in with the email address linked to your WorldBiz account.';
+  $('username-wrap').classList.toggle('hidden',!signup);$('country-wrap').classList.toggle('hidden',!signup);
+  $('username').required=signup;$('country').required=signup;$('email').required=true;$('password').autocomplete=signup?'new-password':'current-password';$('email').autocomplete='email';
+  $('auth-submit').innerHTML=signup?'Create account <span>→</span>':'Sign in <span>→</span>';$('switch-copy').textContent=signup?'Already have an account?':'New to WorldBiz?';$('switch-auth').textContent=signup?'Sign in':'Create account';
+  $('auth-note').textContent=signup?'Your email is used for account access. Choose a unique username for your player profile.':'You can also use your old username here if your account was created before email sign-in was added.';setMessage('');
 }
 function statsMarkup(b){
   return [['Cash',money(b.cash)],['Stock',b.stock+' units'],['Customers',b.customers],['Employees',b.employees],['Reputation',b.reputation+'/100'],['Stress',b.stress+'/100']].map(([label,value])=>{
@@ -177,13 +180,23 @@ $('browser-choice').addEventListener('click',e=>{e.preventDefault();showAuth();h
 $('back-welcome').addEventListener('click',e=>{e.preventDefault();showScreen('welcome-screen');history.replaceState(null,'',location.pathname);});
 $('switch-auth').addEventListener('click',switchMode);
 $('auth-form').addEventListener('submit',async e=>{
-  e.preventDefault();const username=$('username').value.trim(),email=usernameEmail(username),password=$('password').value,country=$('country').value;
+  e.preventDefault();const username=$('username').value.trim(),enteredEmail=$('email').value.trim(),password=$('password').value,country=$('country').value;
   $('auth-submit').disabled=true;$('auth-submit').textContent=authMode==='signup'?'Creating account…':'Signing in…';setMessage('');
   try{
-    if(!/^[a-zA-Z0-9_]{3,20}$/.test(username))throw new Error('Username must be 3–20 characters and use only letters, numbers or underscores.');
-    if(authMode==='signup'){if(!country)throw new Error('Please choose your starting country.');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:username,username:username.toLowerCase(),country}}});if(error)throw error;if(data.session?.user)await enterGame(data.session.user);else setMessage('Account created, but automatic login needs email confirmation disabled in Supabase Auth.');}
-    else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await enterGame(data.user);}
-  }catch(error){const raw=error.message||'Something went wrong. Please try again.';setMessage(/already registered|duplicate key|unique constraint/i.test(raw)?'Username already taken. Please choose another one.':raw,true);}
+    if(authMode==='signup'){
+      if(!/^[a-zA-Z0-9_]{3,20}$/.test(username))throw new Error('Username must be 3–20 characters and use only letters, numbers or underscores.');
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(enteredEmail))throw new Error('Enter a valid email address.');
+      if(!country)throw new Error('Please choose your starting country.');
+      const {data,error}=await supabase.auth.signUp({email:enteredEmail,password,options:{data:{display_name:username,username:username.toLowerCase(),country}}});
+      if(error)throw error;
+      if(data.session?.user)await enterGame(data.session.user);
+      else setMessage('Account created. Check your email if confirmation is enabled in the game settings.');
+    }else{
+      const loginEmail=enteredEmail.includes('@')?enteredEmail:usernameEmail(enteredEmail);
+      const {data,error}=await supabase.auth.signInWithPassword({email:loginEmail,password});
+      if(error)throw error;await enterGame(data.user);
+    }
+  }catch(error){const raw=error.message||'Something went wrong. Please try again.';setMessage(/already registered|duplicate key|unique constraint/i.test(raw)?'That email or username is already registered. Try signing in or choose another one.':raw,true);}
   finally{$('auth-submit').disabled=false;$('auth-submit').innerHTML=authMode==='signup'?'Create account <span>→</span>':'Sign in <span>→</span>';}
 });
 $('new-business').addEventListener('click',()=>$('business-dialog').showModal());
