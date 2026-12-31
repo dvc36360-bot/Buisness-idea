@@ -23,6 +23,7 @@ function showAuth() {
   $('auth-title').textContent = 'Create your account';
   $('auth-description').textContent = 'Your own account keeps your businesses and progress safe across devices.';
   $('country-wrap').classList.remove('hidden');
+  $('country').required = true;
   $('password').autocomplete = 'new-password';
   $('auth-submit').innerHTML = 'Create account <span>→</span>';
   $('switch-copy').textContent = 'Already have an account?';
@@ -36,6 +37,7 @@ function switchMode() {
   $('auth-title').textContent = signup ? 'Create your account' : 'Welcome back';
   $('auth-description').textContent = signup ? 'Your own account keeps your businesses and progress safe across devices.' : 'Sign in to continue where you left off.';
   $('country-wrap').classList.toggle('hidden', !signup);
+  $('country').required = signup;
   $('password').autocomplete = signup ? 'new-password' : 'current-password';
   $('auth-submit').innerHTML = signup ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
   $('switch-copy').textContent = signup ? 'Already have an account?' : 'New to WorldBiz?';
